@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Créer un compte — Crafter</title>
+    <meta name="description" content="Crée ton compte Crafter en 30 secondes. Gratuit, sans carte bancaire." />
+    <link rel="icon" href="/assets/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0c1020" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="/">
+          <div class="brand-block" aria-hidden="true"></div>
+          <span>Crafter</span>
+        </a>
+        <nav class="main-nav">
+          <a href="/#features">Fonctionnalités</a>
+          <a href="/#pricing">Tarifs</a>
+          <a href="/#download">Télécharger</a>
+          <span class="nav-account-slot"></span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="auth-shell">
+      <div class="auth-card">
+        <h1>Créer un compte</h1>
+        <p class="lead">Un seul compte pour le site et l'application Crafter. Gratuit, aucune carte demandée.</p>
+
+        <div id="alert" class="alert alert-error" style="display: none"></div>
+
+        <form id="form" autocomplete="on">
+          <div class="field">
+            <label for="username">Pseudo</label>
+            <input id="username" name="username" type="text" autocomplete="username" minlength="3" maxlength="32" required />
+            <span class="hint">3 à 32 caractères : lettres, chiffres, _ . -</span>
+          </div>
+          <div class="field">
+            <label for="email">Adresse email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="password">Mot de passe</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="6" required />
+            <span class="hint">Au moins 6 caractères. Tu utiliseras ce même mot de passe dans l'app.</span>
+          </div>
+          <button id="submit" type="submit" class="btn btn-primary btn-block">Créer mon compte</button>
+        </form>
+
+        <p class="switch-line">
+          Tu as déjà un compte ? <a href="/login.html">Connecte-toi</a>
+        </p>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="legal">© 2026 Crafter — application non officielle, non affiliée à Mojang AB / Microsoft.</div>
+      </div>
+    </footer>
+
+    <script src="/assets/auth.js"></script>
+    <script>
+      CrafterAuth.renderHeaderAccount()
+
+      const params = new URLSearchParams(location.search)
+      const next = params.get('next') || '/account.html'
+      if (CrafterAuth.getToken()) location.href = next
+
+      const form = document.getElementById('form')
+      const alertBox = document.getElementById('alert')
+      const submitBtn = document.getElementById('submit')
+
+      function showError(msg) {
+        alertBox.textContent = msg
+        alertBox.style.display = 'block'
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault()
+        alertBox.style.display = 'none'
+        submitBtn.disabled = true
+        submitBtn.innerHTML = '<span class="spinner"></span> Création…'
+        try {
+          await CrafterAuth.register(
+            form.username.value,
+            form.email.value,
+            form.password.value
+          )
+          location.href = next
+        } catch (err) {
+          showError(err.message)
+          submitBtn.disabled = false
+          submitBtn.textContent = 'Créer mon compte'
+        }
+      })
+    </script>
+  </body>
+</html>
